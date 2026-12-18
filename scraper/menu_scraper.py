@@ -7,13 +7,13 @@ Menus are sent to a backend service for storage and display.
 import argparse
 import logging
 import sys
-from datetime import datetime, timedelta, timezone
+import tomllib
+from datetime import UTC, datetime, timedelta
 from os import environ
 from pathlib import Path
 
 import iso8601
 import requests
-import tomllib
 
 logger = logging.getLogger('scraper')
 
@@ -60,7 +60,7 @@ def get_sodexo_menu(name, restaurant_id):
     def get_weekday_mapping():
         """Return a mapping between weekday name and the date matching the weekday."""
         days = {}
-        monday = datetime.now(tz=timezone.utc).date()
+        monday = datetime.now(tz=UTC).date()
 
         if monday.weekday() != 0:
             monday -= timedelta(days=monday.weekday())

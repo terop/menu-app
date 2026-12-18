@@ -2,12 +2,12 @@
 """Module for running Flask in the menu application."""
 
 import logging
+import tomllib
 from collections import OrderedDict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import db
-import tomllib
 from flask import Flask, jsonify, render_template, request
 
 logger = logging.getLogger('menu')
@@ -40,7 +40,7 @@ def index():
             'root': app.config['APPLICATION_ROOT']}
 
     show_week = 'mode' in request.args and request.args['mode'] == 'week'
-    today = datetime.now(tz=timezone.utc).date()
+    today = datetime.now(tz=UTC).date()
     start_date = today - timedelta(days=today.weekday())
     menus = db.get_menu(app.config, start_date.isoformat())
 
@@ -88,7 +88,7 @@ def format_menu(menus, *, show_week=False):
         for key in week_menu:  # noqa: PLC0206
             new_date = (
                 datetime.strptime(key, '%Y-%m-%d')
-                .replace(tzinfo=timezone.utc)
+                .replace(tzinfo=UTC)
                 .strftime('%d.%m.%Y')
             )
             week_menu_format[new_date] = list(chunks(week_menu[key], 3))
@@ -100,14 +100,14 @@ def format_menu(menus, *, show_week=False):
         for key in week_menu_ordered:
             day_str = (
                 datetime.strptime(key, '%d.%m.%Y')
-                .replace(tzinfo=timezone.utc)
+                .replace(tzinfo=UTC)
                 .strftime('%A')
             )
             week_menu_days[f'{day_str} {key}'] = week_menu_ordered[key]
 
         return week_menu_days
 
-    today = datetime.now(tz=timezone.utc).date().isoformat()
+    today = datetime.now(tz=UTC).date().isoformat()
     menu_data = [[menu['name'], menu['menu'][today]] for menu in menus
                  if today in menu['menu']]
 
